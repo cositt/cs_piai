@@ -1,0 +1,164 @@
+from odoo.exceptions import AccessError
+from odoo.tests.common import TransactionCase, tagged
+
+G_DIR = 'cs_piai.group_cs_direction'
+G_PSY = 'cs_piai.group_cs_psychology'
+G_SOC = 'cs_piai.group_cs_social'
+G_MED = 'cs_piai.group_cs_medical'
+G_MON = 'cs_piai.group_cs_monitor'
+G_ADM = 'cs_piai.group_cs_admin_staff'
+
+PSYCHOLOGY_MODELS = ['cs.psychology.session', 'cs.initial.assessment']
+FAMILY_CALL_MODEL = 'cs.family.call'
+MEDICAL_MODELS = [
+    'cs.medical.consultation', 'cs.prescription', 'cs.prescription.line',
+    'cs.medical.history', 'cs.medical.rescue', 'cs.medical.analgesia',
+    'cs.medical.clinic.test', 'cs.medical.treatment', 'cs.medical.treatment.line',
+    'cs.medical.followup', 'cs.medical.prn.rescue',
+]
+SOCIAL_MODELS = ['cs.social.session', 'cs.social.report', 'cs.social.procedure']
+PIAI_CLINICAL_MODELS = ['cs.piai.assessment', 'cs.piai.evolution']
+
+# modelos -> grupos que SÍ acceden (lectura)
+MATRIX = {
+    tuple(PSYCHOLOGY_MODELS): {G_DIR, G_PSY, G_MED},
+    # Las monitoras registran las llamadas a la familia (aviso al terapeuta, ticket 18-nov).
+    (FAMILY_CALL_MODEL,): {G_DIR, G_PSY, G_MED, G_MON},
+    tuple(MEDICAL_MODELS): {G_DIR, G_MED},
+    tuple(SOCIAL_MODELS): {G_DIR, G_SOC},
+    tuple(PIAI_CLINICAL_MODELS): {G_DIR, G_PSY, G_SOC, G_MED, G_MON},
+}
+ALL_GROUPS = [G_DIR, G_PSY, G_SOC, G_MED, G_MON, G_ADM]
+
+
+@tagged('post_install', '-at_install')
+class TestClinicalAccess(TransactionCase):
+    """Cada área clínica solo la ven los grupos acordados con el cliente (4-dic-2026)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.users = {}
+        for xmlid in ALL_GROUPS:
+            cls.users[xmlid] = cls._make_user(xmlid.split('.')[-1], [xmlid])
+        cls.users['nogroup'] = cls._make_user('nogroup', [])
+        cls.residence = cls.env['cs.residence'].create({'name': 'Residencia Permisos', 'code': 'PRM'})
+        cls.resident = cls.env['cs.resident'].create({
+            'name': 'Residente Permisos',
+            'dni': '00000077T',
+            'fecha_nacimiento': '1980-01-01',
+            'residence_id': cls.residence.id,
+        })
+
+    @classmethod
+    def _make_user(cls, login, group_xmlids):
+        groups = [cls.env.ref('base.group_user').id] + [cls.env.ref(g).id for g in group_xmlids]
+        return cls.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Test %s' % login,
+            'login': 'perm_%s' % login,
+            'email': '%s@example.invalid' % login,
+            'group_ids': [(6, 0, groups)],
+        })
+
+    def _can_read(self, user, model):
+        return self.env[model].with_user(user).has_access('read')
+
+    # ── Matriz de acceso por modelo ────────────────────────────────────────
+    def test_access_matrix(self):
+        for models, allowed in MATRIX.items():
+            for model in models:
+                for key, user in self.users.items():
+                    expected = key in allowed
+                    self.assertEqual(
+                        self._can_read(user, model), expected,
+                        '%s: %s should %shave read access' % (model, key, '' if expected else 'NOT '),
+                    )
+
+    def test_monitor_can_register_family_call(self):
+        Call = self.env[FAMILY_CALL_MODEL].with_user(self.users[G_MON])
+        self.assertTrue(Call.has_access('create'))
+        self.assertFalse(Call.has_access('unlink'))
+
+    def test_direction_can_delete_clinical_psychology(self):
+        user = self.users[G_DIR]
+        self.assertTrue(self.env['cs.psychology.session'].with_user(user).has_access('unlink'))
+
+    def test_psychology_group_can_write_sessions(self):
+        user = self.users[G_PSY]
+        Session = self.env['cs.psychology.session'].with_user(user)
+        self.assertTrue(Session.has_access('create'))
+        self.assertTrue(Session.has_access('write'))
+
+    def test_medical_group_can_write_psychology(self):
+        # Psiquiatría y medicina ven todo lo de psicología.
+        Session = self.env['cs.psychology.session'].with_user(self.users[G_MED])
+        self.assertTrue(Session.has_access('write'))
+
+    # ── La ficha del residente no debe romper a quien no ve lo clínico ─────
+    def _read_resident_all_fields(self, user):
+        resident = self.resident.with_user(user)
+        clinical = set(PSYCHOLOGY_MODELS + [FAMILY_CALL_MODEL] + MEDICAL_MODELS + SOCIAL_MODELS + PIAI_CLINICAL_MODELS)
+        names = [
+            n for n, f in resident._fields.items()
+            if (f.comodel_name in clinical or n.endswith('_count') or n.startswith('last_'))
+            and (not f.groups or resident.env.user.has_group(f.groups))
+        ]
+        return resident.read(names)
+
+    def test_resident_form_readable_for_every_group(self):
+        for key, user in self.users.items():
+            try:
+                self._read_resident_all_fields(user)
+            except AccessError as exc:
+                self.fail('Resident read as %s raised AccessError: %s' % (key, exc))
+
+    def test_resident_counts_do_not_leak_to_non_clinical(self):
+        self.env['cs.psychology.session'].create({
+            'resident_id': self.resident.id,
+        })
+        admin_staff = self.resident.with_user(self.users[G_ADM])
+        self.assertEqual(admin_staff.psychology_session_count, 0)
+        psy = self.resident.with_user(self.users[G_PSY])
+        self.assertEqual(psy.psychology_session_count, 1)
+
+    # ── PIAI: Administración y psicología abren el PIAI sin errores ────────
+    def test_piai_form_readable_for_every_group(self):
+        piai = self.env['cs.piai'].create({'resident_id': self.resident.id, 'therapeutic_phase': 'evaluacion'})
+        for key, user in self.users.items():
+            piai_u = piai.with_user(user)
+            try:
+                piai_u.read([
+                    'name', 'medical_consultation_count', 'prescription_count', 'rescue_count',
+                    'psychology_session_count', 'family_call_count',
+                    'medical_consultation_ids', 'psychology_session_ids',
+                ])
+            except AccessError as exc:
+                self.fail('PIAI read as %s raised AccessError: %s' % (key, exc))
+
+    def test_piai_counts_respect_access(self):
+        self.env['cs.psychology.session'].create({'resident_id': self.resident.id})
+        piai = self.env['cs.piai'].create({'resident_id': self.resident.id, 'therapeutic_phase': 'evaluacion'})
+        self.assertEqual(piai.with_user(self.users[G_ADM]).psychology_session_count, 0)
+        self.assertEqual(piai.with_user(self.users[G_PSY]).psychology_session_count, 1)
+
+    # ── Admisión: Administración la abre aunque tenga consulta/evaluación enlazadas ──
+    def test_admission_form_readable_for_admin_staff(self):
+        worker = self.env['cs.worker'].create({
+            'partner_id': self.env['res.partner'].create({'name': 'Medico Permisos'}).id,
+            'job_title': 'médico',
+        })
+        consultation = self.env['cs.medical.consultation'].create({
+            'resident_id': self.resident.id, 'medical_professional_id': worker.id,
+        })
+        assessment = self.env['cs.initial.assessment'].create({'resident_id': self.resident.id})
+        admission = self.env['cs.admission.process'].create({
+            'resident_id': self.resident.id,
+            'medical_consultation_id': consultation.id,
+            'initial_assessment_id': assessment.id,
+        })
+        user = self.users[G_ADM]
+        data = admission.with_user(user).web_read({
+            'medical_consultation_id': {'fields': {'display_name': {}}},
+            'initial_assessment_id': {'fields': {'display_name': {}}},
+        })
+        self.assertTrue(data)

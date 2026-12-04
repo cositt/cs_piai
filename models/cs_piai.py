@@ -68,33 +68,34 @@ class Piai(models.Model):
 
     # ─── Registros cruzados (lectura automática desde otros módulos) ─────────
     medical_consultation_ids = fields.Many2many(
-        'cs.medical.consultation', compute='_compute_cross_module_records',
+        'cs.medical.consultation', compute='_compute_cross_module_records', compute_sudo=True,
         string='Consultas Médicas')
     prescription_ids = fields.Many2many(
-        'cs.prescription', compute='_compute_cross_module_records',
+        'cs.prescription', compute='_compute_cross_module_records', compute_sudo=True,
         string='Prescripciones')
     rescue_ids = fields.Many2many(
-        'cs.medical.rescue', compute='_compute_cross_module_records',
+        'cs.medical.rescue', compute='_compute_cross_module_records', compute_sudo=True,
         string='Rescates e Intervenciones')
     psychology_session_ids = fields.Many2many(
-        'cs.psychology.session', compute='_compute_cross_module_records',
+        'cs.psychology.session', compute='_compute_cross_module_records', compute_sudo=True,
         string='Sesiones Psicología')
     family_call_ids = fields.Many2many(
-        'cs.family.call', compute='_compute_cross_module_records',
+        'cs.family.call', compute='_compute_cross_module_records', compute_sudo=True,
         string='Llamadas Familiares')
 
     medical_consultation_count = fields.Integer(
-        compute='_compute_cross_module_records', string='Consultas Médicas')
+        compute='_compute_cross_module_records', compute_sudo=True, string='Consultas Médicas')
     prescription_count = fields.Integer(
-        compute='_compute_cross_module_records', string='Prescripciones')
+        compute='_compute_cross_module_records', compute_sudo=True, string='Prescripciones')
     rescue_count = fields.Integer(
-        compute='_compute_cross_module_records', string='Rescates')
+        compute='_compute_cross_module_records', compute_sudo=True, string='Rescates')
     psychology_session_count = fields.Integer(
-        compute='_compute_cross_module_records', string='Sesiones Psicología')
+        compute='_compute_cross_module_records', compute_sudo=True, string='Sesiones Psicología')
     family_call_count = fields.Integer(
-        compute='_compute_cross_module_records', string='Llamadas Familiares')
+        compute='_compute_cross_module_records', compute_sudo=True, string='Llamadas Familiares')
 
     @api.depends('resident_id')
+    @api.depends_context('uid')
     def _compute_cross_module_records(self):
         for piai in self:
             rid = piai.resident_id.id
@@ -111,15 +112,20 @@ class Piai(models.Model):
                 piai.family_call_count = 0
                 continue
             domain = [('resident_id', '=', rid)]
-            consultations = self.env['cs.medical.consultation'].search(
-                domain, order='consultation_date desc')
-            prescriptions = self.env['cs.prescription'].search(
-                domain, order='prescription_date desc')
-            rescues = self.env['cs.medical.rescue'].search(
-                domain, order='intervention_datetime desc')
-            sessions = self.env['cs.psychology.session'].search(
-                domain, order='session_date desc')
-            calls = self.env['cs.family.call'].search(domain)
+
+            def visible(model, order=None):
+                # Cada grupo solo ve lo clínico que le corresponde; el resto queda vacío.
+                # El cálculo corre con sudo, así que se comprueba el permiso del usuario real.
+                Model = self.env(su=False)[model]
+                if not Model.has_access('read'):
+                    return self.env[model]
+                return Model.search(domain, order=order).sudo()
+
+            consultations = visible('cs.medical.consultation', 'consultation_date desc')
+            prescriptions = visible('cs.prescription', 'prescription_date desc')
+            rescues = visible('cs.medical.rescue', 'intervention_datetime desc')
+            sessions = visible('cs.psychology.session', 'session_date desc')
+            calls = visible('cs.family.call')
             piai.medical_consultation_ids = consultations
             piai.prescription_ids = prescriptions
             piai.rescue_ids = rescues

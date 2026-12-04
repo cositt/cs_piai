@@ -22,7 +22,6 @@ access_piai_assessment_direction,PIAI Assessment Direction,model_cs_piai_assessm
 access_piai_assessment_psychology,PIAI Assessment Psychology,model_cs_piai_assessment,cs_piai.group_cs_psychology,1,1,1,0
 access_piai_assessment_social,PIAI Assessment Social,model_cs_piai_assessment,cs_piai.group_cs_social,1,1,1,0
 access_piai_assessment_medical,PIAI Assessment Medical,model_cs_piai_assessment,cs_piai.group_cs_medical,1,1,1,0
-access_piai_assessment_user,PIAI Assessment User,model_cs_piai_assessment,base.group_user,1,0,0,0
 access_piai_substance_tag_user,PIAI Substance Tag User,model_cs_piai_substance_tag,base.group_user,1,0,0,0
 access_piai_substance_tag_system,PIAI Substance Tag System,model_cs_piai_substance_tag,base.group_system,1,1,1,1
 access_piai_risk_direction,PIAI Risk Direction,model_cs_piai_risk,cs_piai.group_cs_direction,1,1,1,1
@@ -36,7 +35,6 @@ access_piai_evolution_psychology,PIAI Evolution Psychology,model_cs_piai_evoluti
 access_piai_evolution_social,PIAI Evolution Social,model_cs_piai_evolution,cs_piai.group_cs_social,1,1,1,0
 access_piai_evolution_medical,PIAI Evolution Medical,model_cs_piai_evolution,cs_piai.group_cs_medical,1,1,1,0
 access_piai_evolution_monitor,PIAI Evolution Monitor,model_cs_piai_evolution,cs_piai.group_cs_monitor,1,1,1,0
-access_piai_evolution_user,PIAI Evolution User,model_cs_piai_evolution,base.group_user,1,0,0,0
 access_piai_review_direction,PIAI Review Direction,model_cs_piai_review,cs_piai.group_cs_direction,1,1,1,1
 access_piai_review_psychology,PIAI Review Psychology,model_cs_piai_review,cs_piai.group_cs_psychology,1,1,1,0
 access_piai_review_social,PIAI Review Social,model_cs_piai_review,cs_piai.group_cs_social,1,1,1,0
@@ -68,3 +66,36 @@ access_piai_family_plan_social,PIAI FamilyPlan Social,model_cs_piai_family_plan,
 access_piai_family_plan_medical,PIAI FamilyPlan Medical,model_cs_piai_family_plan,cs_piai.group_cs_medical,1,1,1,0
 access_piai_family_plan_monitor,PIAI FamilyPlan Monitor,model_cs_piai_family_plan,cs_piai.group_cs_monitor,1,0,0,0
 access_piai_family_plan_user,PIAI FamilyPlan User,model_cs_piai_family_plan,base.group_user,1,0,0,0
+access_piai_assessment_monitor,PIAI Assessment Monitor,model_cs_piai_assessment,cs_piai.group_cs_monitor,1,0,0,0
+access_clin_cs_psychology_session_all_dir,cs.psychology.session - Acceso Total [dir],cs_psicology.model_cs_psychology_session,cs_piai.group_cs_direction,1,1,1,1
+access_clin_cs_psychology_session_all_psy,cs.psychology.session - Acceso Total [psy],cs_psicology.model_cs_psychology_session,cs_piai.group_cs_psychology,1,1,1,0
+access_clin_cs_psychology_session_all_med,cs.psychology.session - Acceso Total [med],cs_psicology.model_cs_psychology_session,cs_piai.group_cs_medical,1,1,1,0
+access_clin_cs_initial_assessment_all_dir,cs.initial.assessment - Acceso Total [dir],cs_psicology.model_cs_initial_assessment,cs_piai.group_cs_direction,1,1,1,1
+access_clin_cs_initial_assessment_all_psy,cs.initial.assessment - Acceso Total [psy],cs_psicology.model_cs_initial_assessment,cs_piai.group_cs_psychology,1,1,1,0
+access_clin_cs_initial_assessment_all_med,cs.initial.assessment - Acceso Total [med],cs_psicology.model_cs_initial_assessment,cs_piai.group_cs_medical,1,1,1,0
+access_clin_cs_family_call_all_dir,cs.family.call - Acceso Total [dir],cs_psicology.model_cs_family_call,cs_piai.group_cs_direction,1,1,1,1
+access_clin_cs_family_call_all_psy,cs.family.call - Acceso Total [psy],cs_psicology.model_cs_family_call,cs_piai.group_cs_psychology,1,1,1,0
+access_clin_cs_family_call_all_med,cs.family.call - Acceso Total [med],cs_psicology.model_cs_family_call,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_consultation_dir,Medical Consultation Access [dir],cs_medical_care.model_cs_medical_consultation,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_consultation_med,Medical Consultation Access [med],cs_medical_care.model_cs_medical_consultation,cs_piai.group_cs_medical,1,1,1,0
+access_clin_prescription_dir,Prescription Access [dir],cs_medical_care.model_cs_prescription,cs_piai.group_cs_direction,1,1,1,1
+access_clin_prescription_med,Prescription Access [med],cs_medical_care.model_cs_prescription,cs_piai.group_cs_medical,1,1,1,0
+access_clin_prescription_line_dir,Prescription Line Access [dir],cs_medical_care.model_cs_prescription_line,cs_piai.group_cs_direction,1,1,1,1
+access_clin_prescription_line_med,Prescription Line Access [med],cs_medical_care.model_cs_prescription_line,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_history_dir,Medical History Access [dir],cs_medical_care.model_cs_medical_history,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_history_med,Medical History Access [med],cs_medical_care.model_cs_medical_history,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_rescue_dir,cs.medical.rescue user [dir],cs_medical_care.model_cs_medical_rescue,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_rescue_med,cs.medical.rescue user [med],cs_medical_care.model_cs_medical_rescue,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_analgesia_dir,cs.medical.analgesia user [dir],cs_medical_care.model_cs_medical_analgesia,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_analgesia_med,cs.medical.analgesia user [med],cs_medical_care.model_cs_medical_analgesia,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_clinic_test_dir,cs.medical.clinic.test user [dir],cs_medical_care.model_cs_medical_clinic_test,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_clinic_test_med,cs.medical.clinic.test user [med],cs_medical_care.model_cs_medical_clinic_test,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_treatment_dir,cs.medical.treatment user [dir],cs_medical_care.model_cs_medical_treatment,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_treatment_med,cs.medical.treatment user [med],cs_medical_care.model_cs_medical_treatment,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_treatment_line_dir,cs.medical.treatment.line user [dir],cs_medical_care.model_cs_medical_treatment_line,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_treatment_line_med,cs.medical.treatment.line user [med],cs_medical_care.model_cs_medical_treatment_line,cs_piai.group_cs_medical,1,1,1,1
+access_clin_medical_followup_dir,cs.medical.followup user [dir],cs_medical_care.model_cs_medical_followup,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_followup_med,cs.medical.followup user [med],cs_medical_care.model_cs_medical_followup,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_prn_rescue_dir,cs.medical.prn.rescue user [dir],cs_medical_care.model_cs_medical_prn_rescue,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_prn_rescue_med,cs.medical.prn.rescue user [med],cs_medical_care.model_cs_medical_prn_rescue,cs_piai.group_cs_medical,1,1,1,0
+access_clin_family_call_all_mon,cs.family.call - Acceso Total [mon],cs_psicology.model_cs_family_call,cs_piai.group_cs_monitor,1,1,1,0
