@@ -13,7 +13,7 @@ class AdmissionProcessPiai(models.Model):
         for rec in self:
             if not rec.resident_id:
                 continue
-            existing = self.env['cs.piai'].search([
+            existing = self.env['cs.piai'].sudo().search([
                 ('resident_id', '=', rec.resident_id.id),
                 ('state', 'not in', [
                     'closed_discharge', 'closed_voluntary',
@@ -23,7 +23,7 @@ class AdmissionProcessPiai(models.Model):
             if existing:
                 continue
             today = fields.Date.context_today(self)
-            piai = self.env['cs.piai'].create({
+            piai = self.env['cs.piai'].sudo().create({
                 'resident_id': rec.resident_id.id,
                 'therapeutic_phase': 'acogida',
                 'date_elaboration': today,

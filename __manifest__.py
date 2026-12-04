@@ -1,6 +1,6 @@
 {
     'name': 'Centro Sanitario - PIAI/PTI',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.1.1',
     'category': 'Healthcare',
     'author': 'Equilibrium',
     'license': 'LGPL-3',
@@ -32,6 +32,7 @@
         'views/cs_piai_form_views.xml',
         'views/cs_piai_monitor_views.xml',
         'views/cs_resident_piai_views.xml',
+        'views/admission_clinical_buttons_views.xml',
         'views/menu_views.xml',
         'reports/cs_piai_report_full.xml',
         'reports/cs_piai_report_summary.xml',
