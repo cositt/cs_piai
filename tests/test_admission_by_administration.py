@@ -63,3 +63,37 @@ class TestAdmissionByAdministration(TransactionCase):
         arch = self._form_arch(self._user_with('med_circuito', 'cs_piai.group_cs_medical'))
         self.assertIn('action_new_medical_consultation', arch)
         self.assertIn('action_create_initial_assessment', arch)
+
+    # ── Tarea «Completar la parte clínica» al cerrar la admisión ───────────
+    def _close(self):
+        adm = self._admission()
+        for _i in range(8):
+            if adm.state == 'done':
+                break
+            adm.action_next_step()
+        return adm
+
+    def _activities(self, resident):
+        return self.env['mail.activity'].sudo().search([
+            ('res_model', '=', 'cs.resident'), ('res_id', '=', resident.id),
+        ])
+
+    def test_closing_creates_clinical_task_for_medical_and_psychology(self):
+        med = self._user_with('med_tarea', 'cs_piai.group_cs_medical')
+        psy = self._user_with('psy_tarea', 'cs_piai.group_cs_psychology')
+        mon = self._user_with('mon_tarea', 'cs_piai.group_cs_monitor')
+        adm = self._close()
+        acts = self._activities(adm.resident_id)
+        self.assertLessEqual(med | psy, acts.mapped('user_id'))
+        self.assertNotIn(mon, acts.mapped('user_id'))
+        self.assertNotIn(self.admin_user, acts.mapped('user_id'))
+        for act in acts:
+            self.assertIn('Completar la parte clínica', act.summary)
+            self.assertIn('Paciente Circuito', act.summary)
+
+    def test_user_in_both_groups_gets_one_task(self):
+        both = self._user_with('both_tarea', 'cs_piai.group_cs_medical')
+        both.write({'group_ids': [(4, self.env.ref('cs_piai.group_cs_psychology').id)]})
+        adm = self._close()
+        acts = self._activities(adm.resident_id).filtered(lambda a: a.user_id == both)
+        self.assertEqual(len(acts), 1)
