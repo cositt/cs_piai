@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Administración da de alta sin los pasos clínicos (Médico, Psicología, Enfermería):
+         esos botones quedan para quien tiene permiso sobre consultas y evaluaciones. -->
+    <record id="admission_process_form_clinical_buttons" model="ir.ui.view">
+        <field name="name">cs.admission.process.form.clinical.buttons</field>
+        <field name="model">cs.admission.process</field>
+        <field name="inherit_id" ref="cs_admission.admission_process_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_medical']" position="attributes">
+                <attribute name="groups">cs_piai.group_cs_medical,cs_piai.group_cs_psychology,cs_piai.group_cs_direction</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']/button[@name='action_create_initial_assessment']" position="attributes">
+                <attribute name="groups">cs_piai.group_cs_medical,cs_piai.group_cs_psychology,cs_piai.group_cs_direction</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_new_medical_consultation']" position="attributes">
+                <attribute name="groups">cs_piai.group_cs_medical,cs_piai.group_cs_direction</attribute>
+            </xpath>
+            <xpath expr="//page[@name='psych']//button[@name='action_create_initial_assessment'][1]" position="attributes">
+                <attribute name="groups">cs_piai.group_cs_psychology,cs_piai.group_cs_medical,cs_piai.group_cs_direction</attribute>
+            </xpath>
+            <xpath expr="//page[@name='psych']//button[@name='action_create_initial_assessment'][2]" position="attributes">
+                <attribute name="groups">cs_piai.group_cs_psychology,cs_piai.group_cs_medical,cs_piai.group_cs_direction</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
