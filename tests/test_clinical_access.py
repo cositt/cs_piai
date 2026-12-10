@@ -15,7 +15,9 @@ MEDICAL_MODELS = [
     'cs.medical.history', 'cs.medical.rescue', 'cs.medical.analgesia',
     'cs.medical.clinic.test', 'cs.medical.treatment', 'cs.medical.treatment.line',
     'cs.medical.followup', 'cs.medical.prn.rescue',
+    'cs.medical.treatment.line.time',
 ]
+ADMINISTRATION_MODEL = 'cs.medical.administration'
 SOCIAL_MODELS = ['cs.social.session', 'cs.social.report', 'cs.social.procedure']
 PIAI_CLINICAL_MODELS = ['cs.piai.assessment', 'cs.piai.evolution']
 
@@ -25,6 +27,9 @@ MATRIX = {
     # Las monitoras registran las llamadas a la familia (aviso al terapeuta, ticket 18-nov).
     (FAMILY_CALL_MODEL,): {G_DIR, G_PSY, G_MED, G_MON},
     tuple(MEDICAL_MODELS): {G_DIR, G_MED},
+    # Hoja de administración de medicación: la marcan también las monitoras (ticket 9-dic).
+    (ADMINISTRATION_MODEL,): {G_DIR, G_MED, G_MON},
+    ('cs.medical.administration.slot',): {G_DIR, G_MED, G_MON},
     tuple(SOCIAL_MODELS): {G_DIR, G_SOC},
     tuple(PIAI_CLINICAL_MODELS): {G_DIR, G_PSY, G_SOC, G_MED, G_MON},
 }
@@ -78,6 +83,38 @@ class TestClinicalAccess(TransactionCase):
         Call = self.env[FAMILY_CALL_MODEL].with_user(self.users[G_MON])
         self.assertTrue(Call.has_access('create'))
         self.assertFalse(Call.has_access('unlink'))
+
+    def test_monitor_can_mark_but_not_create_or_delete_administration(self):
+        Admin = self.env[ADMINISTRATION_MODEL].with_user(self.users[G_MON])
+        self.assertTrue(Admin.has_access('write'))
+        self.assertFalse(Admin.has_access('create'))
+        self.assertFalse(Admin.has_access('unlink'))
+
+    def test_monitor_marks_a_dose_without_seeing_the_clinical_record(self):
+        worker = self.env['cs.worker'].create({
+            'partner_id': self.env['res.partner'].create({'name': 'Monitora Hoja'}).id,
+            'job_title': 'cuidador',
+        })
+        toma = self.env[ADMINISTRATION_MODEL].create({
+            'resident_id': self.resident.id, 'medication_name': 'Sertralina 50 mg',
+            'scheduled_datetime': '2026-12-14 07:00:00',
+        })
+        monitor = self.users[G_MON]
+        toma.with_user(monitor).action_give(given_by=worker)
+        self.assertEqual(toma.state, 'given')
+        self.assertFalse(self.env['cs.medical.consultation'].with_user(monitor).has_access('read'))
+
+    def test_monitor_menu_keeps_the_sheet_and_hides_the_clinical_record(self):
+        menus = self.env['ir.ui.menu'].with_user(self.users[G_MON])._visible_menu_ids()
+        visible = set(self.env['ir.ui.menu'].browse(menus).mapped('name'))
+        self.assertIn('Hoja de administración', visible)
+        self.assertNotIn('Consultas Médicas', visible)
+        self.assertNotIn('Historia clínica (básica)', visible)
+
+    def test_medical_group_manages_administration(self):
+        Admin = self.env[ADMINISTRATION_MODEL].with_user(self.users[G_MED])
+        self.assertTrue(Admin.has_access('create'))
+        self.assertTrue(Admin.has_access('write'))
 
     def test_direction_can_delete_clinical_psychology(self):
         user = self.users[G_DIR]

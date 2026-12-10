@@ -99,3 +99,12 @@ access_clin_medical_followup_med,cs.medical.followup user [med],cs_medical_care.
 access_clin_medical_prn_rescue_dir,cs.medical.prn.rescue user [dir],cs_medical_care.model_cs_medical_prn_rescue,cs_piai.group_cs_direction,1,1,1,1
 access_clin_medical_prn_rescue_med,cs.medical.prn.rescue user [med],cs_medical_care.model_cs_medical_prn_rescue,cs_piai.group_cs_medical,1,1,1,0
 access_clin_family_call_all_mon,cs.family.call - Acceso Total [mon],cs_psicology.model_cs_family_call,cs_piai.group_cs_monitor,1,1,1,0
+access_clin_medical_treatment_line_time_dir,cs.medical.treatment.line.time user [dir],cs_medical_care.model_cs_medical_treatment_line_time,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_treatment_line_time_med,cs.medical.treatment.line.time user [med],cs_medical_care.model_cs_medical_treatment_line_time,cs_piai.group_cs_medical,1,1,1,1
+access_clin_medical_administration_dir,cs.medical.administration user [dir],cs_medical_care.model_cs_medical_administration,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_administration_med,cs.medical.administration user [med],cs_medical_care.model_cs_medical_administration,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_administration_mon,cs.medical.administration - monitoras marcan [mon],cs_medical_care.model_cs_medical_administration,cs_piai.group_cs_monitor,1,1,0,0
+access_clin_medical_administration_slot_dir,cs.medical.administration.slot [dir],cs_medical_care.model_cs_medical_administration_slot,cs_piai.group_cs_direction,1,1,1,1
+access_clin_medical_administration_slot_sys,cs.medical.administration.slot [admin],cs_medical_care.model_cs_medical_administration_slot,base.group_system,1,1,1,1
+access_clin_medical_administration_slot_med,cs.medical.administration.slot [med],cs_medical_care.model_cs_medical_administration_slot,cs_piai.group_cs_medical,1,0,0,0
+access_clin_medical_administration_slot_mon,cs.medical.administration.slot [mon],cs_medical_care.model_cs_medical_administration_slot,cs_piai.group_cs_monitor,1,0,0,0
