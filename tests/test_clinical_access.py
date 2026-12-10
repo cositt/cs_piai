@@ -13,10 +13,11 @@ FAMILY_CALL_MODEL = 'cs.family.call'
 MEDICAL_MODELS = [
     'cs.medical.consultation', 'cs.prescription', 'cs.prescription.line',
     'cs.medical.history', 'cs.medical.rescue', 'cs.medical.analgesia',
-    'cs.medical.clinic.test', 'cs.medical.treatment', 'cs.medical.treatment.line',
-    'cs.medical.followup', 'cs.medical.prn.rescue',
+    'cs.medical.clinic.test', 'cs.medical.treatment',
     'cs.medical.treatment.line.time',
 ]
+# "Si precisa": las monitoras solo ven y registran lo que la pauta les permite (ticket 9-dic).
+PRN_MODELS = ['cs.medical.treatment.line', 'cs.medical.prn.rescue', 'cs.medical.followup']
 ADMINISTRATION_MODEL = 'cs.medical.administration'
 SOCIAL_MODELS = ['cs.social.session', 'cs.social.report', 'cs.social.procedure']
 PIAI_CLINICAL_MODELS = ['cs.piai.assessment', 'cs.piai.evolution']
@@ -30,6 +31,7 @@ MATRIX = {
     # Hoja de administración de medicación: la marcan también las monitoras (ticket 9-dic).
     (ADMINISTRATION_MODEL,): {G_DIR, G_MED, G_MON},
     ('cs.medical.administration.slot',): {G_DIR, G_MED, G_MON},
+    tuple(PRN_MODELS): {G_DIR, G_MED, G_MON},
     tuple(SOCIAL_MODELS): {G_DIR, G_SOC},
     tuple(PIAI_CLINICAL_MODELS): {G_DIR, G_PSY, G_SOC, G_MED, G_MON},
 }
@@ -103,6 +105,70 @@ class TestClinicalAccess(TransactionCase):
         toma.with_user(monitor).action_give(given_by=worker)
         self.assertEqual(toma.state, 'given')
         self.assertFalse(self.env['cs.medical.consultation'].with_user(monitor).has_access('read'))
+
+    def _prn_fixture(self):
+        treatment = self.env['cs.medical.treatment'].create({
+            'resident_id': self.resident.id, 'title': 'Pauta PRN', 'treatment_type': 'farmacologico',
+            'state': 'active',
+        })
+        Line = self.env['cs.medical.treatment.line']
+        allowed = Line.create({
+            'treatment_id': treatment.id, 'description': 'Paracetamol 1 g', 'is_prn': True,
+            'prn_monitor_allowed': True, 'prn_max_doses': 3,
+        })
+        nurse_only = Line.create({
+            'treatment_id': treatment.id, 'description': 'Lorazepam 1 mg', 'is_prn': True,
+        })
+        fixed = Line.create({'treatment_id': treatment.id, 'description': 'Sertralina 50 mg'})
+        return allowed, nurse_only, fixed
+
+    def test_monitor_sees_only_prn_lines_they_may_give(self):
+        allowed, nurse_only, fixed = self._prn_fixture()
+        seen = self.env['cs.medical.treatment.line'].with_user(self.users[G_MON]).search(
+            [('id', 'in', (allowed | nurse_only | fixed).ids)])
+        self.assertEqual(seen, allowed)
+
+    def test_monitor_registers_only_allowed_prn(self):
+        allowed, nurse_only, _fixed = self._prn_fixture()
+        Rescue = self.env['cs.medical.prn.rescue'].with_user(self.users[G_MON])
+        worker = self.env['cs.worker'].create({
+            'partner_id': self.env['res.partner'].create({'name': 'Monitora PRN'}).id,
+            'job_title': 'cuidador',
+        })
+        rescue = Rescue.create({
+            'resident_id': self.resident.id, 'line_id': allowed.id, 'professional_id': worker.id,
+        })
+        self.assertEqual(rescue.medication_name, 'Paracetamol 1 g')
+        with self.assertRaises(AccessError):
+            Rescue.create({
+                'resident_id': self.resident.id, 'line_id': nurse_only.id, 'professional_id': worker.id,
+                'medication_name': 'x', 'dose': 'x', 'reason': 'x',
+            })
+
+    def test_monitor_does_not_see_rescues_of_nurse_only_prn(self):
+        allowed, nurse_only, _fixed = self._prn_fixture()
+        Rescue = self.env['cs.medical.prn.rescue']
+        base = {'resident_id': self.resident.id, 'medication_name': 'x', 'dose': 'x', 'reason': 'x'}
+        visible = Rescue.create(dict(base, line_id=allowed.id))
+        hidden = Rescue.create(dict(base, line_id=nurse_only.id))
+        seen = Rescue.with_user(self.users[G_MON]).search([('id', 'in', (visible | hidden).ids)])
+        self.assertEqual(seen, visible)
+
+    def test_user_in_medical_and_monitor_groups_still_sees_all_prn(self):
+        allowed, nurse_only, _fixed = self._prn_fixture()
+        both = self._make_user('both', [G_MED, G_MON])
+        seen = self.env['cs.medical.treatment.line'].with_user(both).search(
+            [('id', 'in', (allowed | nurse_only).ids)])
+        self.assertEqual(seen, allowed | nurse_only)
+
+    def test_monitor_sees_only_external_appointments(self):
+        Followup = self.env['cs.medical.followup']
+        base = {'resident_id': self.resident.id}
+        visit = Followup.create(dict(base, title='Cardiología', is_external_appointment=True,
+                                     appointment_datetime='2026-12-15 08:30:00'))
+        plain = Followup.create(dict(base, title='Revisión interna'))
+        seen = Followup.with_user(self.users[G_MON]).search([('id', 'in', (visit | plain).ids)])
+        self.assertEqual(seen, visit)
 
     def test_monitor_menu_keeps_the_sheet_and_hides_the_clinical_record(self):
         menus = self.env['ir.ui.menu'].with_user(self.users[G_MON])._visible_menu_ids()

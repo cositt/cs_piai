@@ -92,10 +92,13 @@ access_clin_medical_clinic_test_dir,cs.medical.clinic.test user [dir],cs_medical
 access_clin_medical_clinic_test_med,cs.medical.clinic.test user [med],cs_medical_care.model_cs_medical_clinic_test,cs_piai.group_cs_medical,1,1,1,0
 access_clin_medical_treatment_dir,cs.medical.treatment user [dir],cs_medical_care.model_cs_medical_treatment,cs_piai.group_cs_direction,1,1,1,1
 access_clin_medical_treatment_med,cs.medical.treatment user [med],cs_medical_care.model_cs_medical_treatment,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_treatment_line_mon,cs.medical.treatment.line - PRN monitoras [mon],cs_medical_care.model_cs_medical_treatment_line,cs_piai.group_cs_monitor,1,0,0,0
 access_clin_medical_treatment_line_dir,cs.medical.treatment.line user [dir],cs_medical_care.model_cs_medical_treatment_line,cs_piai.group_cs_direction,1,1,1,1
 access_clin_medical_treatment_line_med,cs.medical.treatment.line user [med],cs_medical_care.model_cs_medical_treatment_line,cs_piai.group_cs_medical,1,1,1,1
+access_clin_medical_followup_mon,cs.medical.followup - citas externas [mon],cs_medical_care.model_cs_medical_followup,cs_piai.group_cs_monitor,1,0,0,0
 access_clin_medical_followup_dir,cs.medical.followup user [dir],cs_medical_care.model_cs_medical_followup,cs_piai.group_cs_direction,1,1,1,1
 access_clin_medical_followup_med,cs.medical.followup user [med],cs_medical_care.model_cs_medical_followup,cs_piai.group_cs_medical,1,1,1,0
+access_clin_medical_prn_rescue_mon,cs.medical.prn.rescue - monitoras [mon],cs_medical_care.model_cs_medical_prn_rescue,cs_piai.group_cs_monitor,1,1,1,0
 access_clin_medical_prn_rescue_dir,cs.medical.prn.rescue user [dir],cs_medical_care.model_cs_medical_prn_rescue,cs_piai.group_cs_direction,1,1,1,1
 access_clin_medical_prn_rescue_med,cs.medical.prn.rescue user [med],cs_medical_care.model_cs_medical_prn_rescue,cs_piai.group_cs_medical,1,1,1,0
 access_clin_family_call_all_mon,cs.family.call - Acceso Total [mon],cs_psicology.model_cs_family_call,cs_piai.group_cs_monitor,1,1,1,0
