@@ -13,5 +13,46 @@
             <field name="perm_unlink">0</field>
             <field name="groups" eval="[(4, ref('base.group_user'))]"/>
         </record>
+
+        <!-- «Si precisa»: las monitoras solo ven las pautas (y sus rescates) que enfermería les permite.
+             Una regla de grupo solo afecta a quien tiene ese grupo; Dirección y médico llevan la suya abierta
+             para que alguien con varios grupos no quede limitado. -->
+        <record id="rule_prn_line_monitor" model="ir.rule">
+            <field name="name">Pauta PRN - monitoras solo las permitidas</field>
+            <field name="model_id" ref="cs_medical_care.model_cs_medical_treatment_line"/>
+            <field name="domain_force">[('is_prn', '=', True), ('prn_monitor_allowed', '=', True), ('treatment_state', '=', 'active')]</field>
+            <field name="groups" eval="[(4, ref('group_cs_monitor'))]"/>
+        </record>
+        <record id="rule_prn_line_clinical" model="ir.rule">
+            <field name="name">Pauta PRN - dirección y médico, todas</field>
+            <field name="model_id" ref="cs_medical_care.model_cs_medical_treatment_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_cs_direction')), (4, ref('group_cs_medical'))]"/>
+        </record>
+        <record id="rule_prn_rescue_monitor" model="ir.rule">
+            <field name="name">Rescate PRN - monitoras solo los permitidos</field>
+            <field name="model_id" ref="cs_medical_care.model_cs_medical_prn_rescue"/>
+            <field name="domain_force">[('line_id.prn_monitor_allowed', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_cs_monitor'))]"/>
+        </record>
+        <record id="rule_prn_rescue_clinical" model="ir.rule">
+            <field name="name">Rescate PRN - dirección y médico, todos</field>
+            <field name="model_id" ref="cs_medical_care.model_cs_medical_prn_rescue"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_cs_direction')), (4, ref('group_cs_medical'))]"/>
+        </record>
+        <!-- Citas externas: las monitoras (acompañan) ven solo las citas, no el resto del seguimiento. -->
+        <record id="rule_followup_monitor" model="ir.rule">
+            <field name="name">Seguimiento - monitoras solo citas externas</field>
+            <field name="model_id" ref="cs_medical_care.model_cs_medical_followup"/>
+            <field name="domain_force">[('is_external_appointment', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('group_cs_monitor'))]"/>
+        </record>
+        <record id="rule_followup_clinical" model="ir.rule">
+            <field name="name">Seguimiento - dirección y médico, todo</field>
+            <field name="model_id" ref="cs_medical_care.model_cs_medical_followup"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_cs_direction')), (4, ref('group_cs_medical'))]"/>
+        </record>
     </data>
 </odoo>
