@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_form_wallet_account_dir,patient.wallet.account lectura ficha [dir],cs_purse_pocket.model_patient_wallet_account,cs_piai.group_cs_direction,1,0,0,0
+access_form_wallet_account_psy,patient.wallet.account lectura ficha [psy],cs_purse_pocket.model_patient_wallet_account,cs_piai.group_cs_psychology,1,0,0,0
+access_form_wallet_account_soc,patient.wallet.account lectura ficha [soc],cs_purse_pocket.model_patient_wallet_account,cs_piai.group_cs_social,1,0,0,0
+access_form_wallet_account_med,patient.wallet.account lectura ficha [med],cs_purse_pocket.model_patient_wallet_account,cs_piai.group_cs_medical,1,0,0,0
+access_form_wallet_account_mon,patient.wallet.account lectura ficha [mon],cs_purse_pocket.model_patient_wallet_account,cs_piai.group_cs_monitor,1,0,0,0
+access_form_wallet_account_adm,patient.wallet.account lectura ficha [adm],cs_purse_pocket.model_patient_wallet_account,cs_piai.group_cs_admin_staff,1,0,0,0
+access_clin_medical_treatment_psy,medical.treatment lectura [psy],cs_medical_care.model_cs_medical_treatment,cs_piai.group_cs_psychology,1,0,0,0
+access_clin_medical_treatment_line_psy,medical.treatment.line lectura [psy],cs_medical_care.model_cs_medical_treatment_line,cs_piai.group_cs_psychology,1,0,0,0
+access_clin_medical_treatment_line_time_psy,medical.treatment.line.time lectura [psy],cs_medical_care.model_cs_medical_treatment_line_time,cs_piai.group_cs_psychology,1,0,0,0
