@@ -13,11 +13,13 @@ FAMILY_CALL_MODEL = 'cs.family.call'
 MEDICAL_MODELS = [
     'cs.medical.consultation', 'cs.prescription', 'cs.prescription.line',
     'cs.medical.history', 'cs.medical.rescue', 'cs.medical.analgesia',
-    'cs.medical.clinic.test', 'cs.medical.treatment',
-    'cs.medical.treatment.line.time',
+    'cs.medical.clinic.test',
 ]
+# Psicología ve los tratamientos en la ficha, solo lectura (Nacho, 15-16 dic).
+TREATMENT_MODELS = ['cs.medical.treatment', 'cs.medical.treatment.line.time']
 # "Si precisa": las monitoras solo ven y registran lo que la pauta les permite (ticket 9-dic).
-PRN_MODELS = ['cs.medical.treatment.line', 'cs.medical.prn.rescue', 'cs.medical.followup']
+PRN_MODELS = ['cs.medical.prn.rescue', 'cs.medical.followup']
+TREATMENT_LINE_MODEL = 'cs.medical.treatment.line'
 ADMINISTRATION_MODEL = 'cs.medical.administration'
 SOCIAL_MODELS = ['cs.social.session', 'cs.social.report', 'cs.social.procedure']
 PIAI_CLINICAL_MODELS = ['cs.piai.assessment', 'cs.piai.evolution']
@@ -28,6 +30,8 @@ MATRIX = {
     # Las monitoras registran las llamadas a la familia (aviso al terapeuta, ticket 18-nov).
     (FAMILY_CALL_MODEL,): {G_DIR, G_PSY, G_MED, G_MON},
     tuple(MEDICAL_MODELS): {G_DIR, G_MED},
+    tuple(TREATMENT_MODELS): {G_DIR, G_MED, G_PSY},
+    (TREATMENT_LINE_MODEL,): {G_DIR, G_MED, G_MON, G_PSY},
     # Hoja de administración de medicación: la marcan también las monitoras (ticket 9-dic).
     (ADMINISTRATION_MODEL,): {G_DIR, G_MED, G_MON},
     ('cs.medical.administration.slot',): {G_DIR, G_MED, G_MON},
