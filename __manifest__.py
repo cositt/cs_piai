@@ -1,6 +1,6 @@
 {
     'name': 'Centro Sanitario - PIAI/PTI',
-    'version': '19.0.1.4.0',
+    'version': '19.0.1.5.0',
     'category': 'Healthcare',
     'author': 'Equilibrium',
     'license': 'LGPL-3',
