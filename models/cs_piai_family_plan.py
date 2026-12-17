@@ -27,6 +27,10 @@ class PiaiFamilyPlan(models.Model):
     next_family_session = fields.Date(string='Próxima sesión familiar')
     responsible_worker_id = fields.Many2one('cs.worker', string='Trabajador/a Social responsable')
 
+    # ─── Apartados por profesional ─────────────────────────────────────────
+    social_education_plan = fields.Text(string='Educación social')
+    social_work_plan = fields.Text(string='Trabajo social')
+
     # ─── Restricciones operativas (visibles a monitoras) ──────────────────
     restrictions_calls = fields.Text(string='Restricciones — Llamadas')
     restrictions_visits = fields.Text(string='Restricciones — Visitas')

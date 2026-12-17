@@ -102,6 +102,16 @@
                                 <field name="communication_plan" placeholder="Plan de comunicación..."/>
                             </group>
                         </group>
+                        <group string="Educación social">
+                            <group col="1">
+                                <field name="social_education_plan" nolabel="1" placeholder="Plan de educación social..."/>
+                            </group>
+                        </group>
+                        <group string="Trabajo social">
+                            <group col="1">
+                                <field name="social_work_plan" nolabel="1" placeholder="Plan de trabajo social..."/>
+                            </group>
+                        </group>
                         <group string="Restricciones operativas (visibles a monitoras)">
                             <group col="1">
                                 <field name="restrictions_calls" placeholder="Ej: Sin llamadas hasta las 10h..."/>
