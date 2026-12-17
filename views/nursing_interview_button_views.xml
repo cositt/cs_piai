@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La entrevista de ingreso la ve quien tiene acceso clínico; las monitoras no. -->
+    <record id="resident_view_form_nursing_interview_button" model="ir.ui.view">
+        <field name="name">cs.resident.form.nursing.interview.button</field>
+        <field name="model">cs.resident</field>
+        <field name="inherit_id" ref="cs_resident.resident_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_nursing_interview" type="object" class="oe_stat_button"
+                        icon="fa-clipboard" string="Entrevista de ingreso"
+                        groups="cs_piai.group_cs_direction,cs_piai.group_cs_medical,cs_piai.group_cs_psychology,cs_piai.group_cs_social"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

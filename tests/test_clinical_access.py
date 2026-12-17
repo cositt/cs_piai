@@ -20,6 +20,7 @@ TREATMENT_MODELS = ['cs.medical.treatment', 'cs.medical.treatment.line.time']
 # "Si precisa": las monitoras solo ven y registran lo que la pauta les permite (ticket 9-dic).
 PRN_MODELS = ['cs.medical.prn.rescue', 'cs.medical.followup']
 TREATMENT_LINE_MODEL = 'cs.medical.treatment.line'
+INTERVIEW_MODEL = 'cs.nursing.interview'
 ADMINISTRATION_MODEL = 'cs.medical.administration'
 SOCIAL_MODELS = ['cs.social.session', 'cs.social.report', 'cs.social.procedure']
 PIAI_CLINICAL_MODELS = ['cs.piai.assessment', 'cs.piai.evolution']
@@ -36,6 +37,10 @@ MATRIX = {
     (ADMINISTRATION_MODEL,): {G_DIR, G_MED, G_MON},
     ('cs.medical.administration.slot',): {G_DIR, G_MED, G_MON},
     tuple(PRN_MODELS): {G_DIR, G_MED, G_MON},
+    tuple(TREATMENT_MODELS): {G_DIR, G_MED, G_PSY},
+    ('cs.medical.treatment.line',): {G_DIR, G_MED, G_MON, G_PSY},
+    # Entrevista de ingreso: la rellena enfermería; psicología y trabajo social la consultan.
+    (INTERVIEW_MODEL,): {G_DIR, G_MED, G_PSY, G_SOC},
     tuple(SOCIAL_MODELS): {G_DIR, G_SOC},
     tuple(PIAI_CLINICAL_MODELS): {G_DIR, G_PSY, G_SOC, G_MED, G_MON},
 }
@@ -84,6 +89,23 @@ class TestClinicalAccess(TransactionCase):
                         self._can_read(user, model), expected,
                         '%s: %s should %shave read access' % (model, key, '' if expected else 'NOT '),
                     )
+
+    def test_psychology_reads_but_does_not_change_treatments(self):
+        for model in TREATMENT_MODELS + ['cs.medical.treatment.line']:
+            Model = self.env[model].with_user(self.users[G_PSY])
+            self.assertTrue(Model.has_access('read'), model)
+            self.assertFalse(Model.has_access('write'), model)
+            self.assertFalse(Model.has_access('create'), model)
+
+    def test_psychology_sees_every_treatment_line(self):
+        allowed, nurse_only, fixed = self._prn_fixture()
+        seen = self.env['cs.medical.treatment.line'].with_user(self.users[G_PSY]).search(
+            [('id', 'in', (allowed | nurse_only | fixed).ids)])
+        self.assertEqual(seen, allowed | nurse_only | fixed)
+
+    def test_resident_form_opens_for_a_monitor_without_the_interview(self):
+        resident = self.resident.with_user(self.users[G_MON])
+        self.assertFalse(resident.nursing_interview_id)
 
     def test_monitor_can_register_family_call(self):
         Call = self.env[FAMILY_CALL_MODEL].with_user(self.users[G_MON])
@@ -181,10 +203,11 @@ class TestClinicalAccess(TransactionCase):
         self.assertNotIn('Consultas Médicas', visible)
         self.assertNotIn('Historia clínica (básica)', visible)
 
-    def test_medical_group_manages_administration(self):
+    def test_medical_group_reads_administration(self):
+        # Marcar tomas es de enfermería y monitoras; médicos y psiquiatras solo la ven (16-dic).
         Admin = self.env[ADMINISTRATION_MODEL].with_user(self.users[G_MED])
-        self.assertTrue(Admin.has_access('create'))
-        self.assertTrue(Admin.has_access('write'))
+        self.assertTrue(Admin.has_access('read'))
+        self.assertFalse(Admin.has_access('write'))
 
     def test_direction_can_delete_clinical_psychology(self):
         user = self.users[G_DIR]

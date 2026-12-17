@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- El historial de medicación lee líneas de tratamiento: solo lo ven los perfiles con esa lectura. -->
+    <record id="resident_view_form_medication_history_groups" model="ir.ui.view">
+        <field name="name">cs.resident.form.medication.history.groups</field>
+        <field name="model">cs.resident</field>
+        <field name="inherit_id" ref="cs_resident.resident_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='medication_history_group']" position="attributes">
+                <attribute name="groups">cs_piai.group_cs_direction,cs_piai.group_cs_medical,cs_piai.group_cs_psychology</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
