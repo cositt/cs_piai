@@ -15,14 +15,7 @@
         </record>
 
         <record id="group_cs_medical" model="res.groups">
-            <field name="name">PIAI - Médico/Psiquiatría</field>
-        </record>
-
-        <!-- Enfermería = perfil médico + alta y modificación de la medicación (Nacho, 16-dic).
-             Médicos y psiquiatras ven los tratamientos pero solo escriben el seguimiento. -->
-        <record id="group_cs_nursing" model="res.groups">
-            <field name="name">PIAI - Enfermería</field>
-            <field name="implied_ids" eval="[(4, ref('group_cs_medical'))]"/>
+            <field name="name">PIAI - Médico/Enfermería</field>
         </record>
 
         <!-- Todas las monitoras comparten UN único usuario/contraseña (ver spec PIAI.docx).
