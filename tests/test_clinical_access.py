@@ -203,11 +203,11 @@ class TestClinicalAccess(TransactionCase):
         self.assertNotIn('Consultas Médicas', visible)
         self.assertNotIn('Historia clínica (básica)', visible)
 
-    def test_medical_group_reads_administration(self):
-        # Marcar tomas es de enfermería y monitoras; médicos y psiquiatras solo la ven (16-dic).
+    def test_medical_group_manages_administration(self):
+        # Perfil único Médico/Enfermería hasta que se separe Enfermería (aplazado, pendiente de coste).
         Admin = self.env[ADMINISTRATION_MODEL].with_user(self.users[G_MED])
-        self.assertTrue(Admin.has_access('read'))
-        self.assertFalse(Admin.has_access('write'))
+        self.assertTrue(Admin.has_access('create'))
+        self.assertTrue(Admin.has_access('write'))
 
     def test_direction_can_delete_clinical_psychology(self):
         user = self.users[G_DIR]
