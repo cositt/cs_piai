@@ -41,7 +41,9 @@ MATRIX = {
     ('cs.medical.treatment.line',): {G_DIR, G_MED, G_MON, G_PSY},
     # Entrevista de ingreso: la rellena enfermería; psicología y trabajo social la consultan.
     (INTERVIEW_MODEL,): {G_DIR, G_MED, G_PSY, G_SOC},
-    tuple(SOCIAL_MODELS): {G_DIR, G_SOC},
+    ('cs.social.session', 'cs.social.report'): {G_DIR, G_SOC},
+    # Gestiones y sus documentos: todos los perfiles leen; solo Trabajo Social y Dirección escriben (17-dic).
+    ('cs.social.procedure',): {G_DIR, G_SOC, G_PSY, G_MED, G_MON, G_ADM},
     tuple(PIAI_CLINICAL_MODELS): {G_DIR, G_PSY, G_SOC, G_MED, G_MON},
 }
 ALL_GROUPS = [G_DIR, G_PSY, G_SOC, G_MED, G_MON, G_ADM]
